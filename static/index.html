@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>LLM 对话 Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>对话历史</h2>
+      <button class="sidebar-toggle" id="sidebar-close">×</button>
+    </div>
+    <button class="new-chat-btn" id="new-chat-btn">
+      <span>+</span>
+      <span>新建对话</span>
+    </button>
+    <div class="sidebar-manage">
+      <div class="manage-header" id="manage-header">
+        <div class="manage-title">
+          <span>对话管理</span>
+          <small>筛选与标签</small>
+        </div>
+        <button class="manage-toggle" id="manage-toggle" aria-expanded="false">展开</button>
+      </div>
+      <div class="sidebar-tools collapsed" id="manage-body">
+        <input id="search-input" class="sidebar-input" type="search" placeholder="搜索标题/内容" />
+        <div class="filter-row">
+          <input id="date-from" class="sidebar-input" type="date" />
+          <input id="date-to" class="sidebar-input" type="date" />
+        </div>
+        <input id="tag-filter" class="sidebar-input" type="text" placeholder="标签过滤，逗号分隔" />
+      </div>
+    </div>
+    <div class="chat-list" id="chat-list"></div>
+  </div>
+  <div class="main-content">
+    <header>
+      <div style="display: flex; align-items: center;">
+        <button class="sidebar-toggle-main" id="sidebar-toggle">☰</button>
+        <h1>LLM 对话 Demo</h1>
+      </div>
+      <span>文本对话 + 图片/文件上传（示例）</span>
+    </header>
+    <div class="control-bar" id="model-panel">
+      <div class="control-row control-bar-header">
+        <div class="control-label">
+          <span>模型选择与参数控制</span>
+          <small>基于 config.json</small>
+        </div>
+        <button id="control-toggle" type="button" aria-expanded="true">收起</button>
+      </div>
+      <div class="control-body" id="control-body">
+        <div class="control-row">
+          <div class="control-model-selectors">
+            <select id="provider-select" aria-label="提供商"></select>
+            <select id="model-select" aria-label="模型"></select>
+          </div>
+        </div>
+        <div class="control-row control-sliders">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>温度</span>
+              <span id="temperature-value">0.70</span>
+            </div>
+            <input id="temperature-range" type="range" min="0" max="2" step="0.05" value="0.7" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>最大长度</span>
+              <span id="max-tokens-value">1024</span>
+            </div>
+            <input id="max-tokens-range" type="range" min="16" max="8192" step="64" value="1024" />
+          </div>
+        </div>
+        <div class="control-row token-row">
+          <div>预估 tokens：<strong id="token-estimate">-</strong></div>
+          <div>已消耗：<strong id="token-usage">-</strong></div>
+        </div>
+        <div class="control-row token-row">
+          <label style="display:flex;align-items:center;gap:6px;">
+            <input id="history-enabled" type="checkbox" checked />
+            <span>启用历史记忆</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span>历史条数</span>
+            <input id="history-limit" type="number" min="0" max="50" step="1" value="12" style="width:72px;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div id="chat"></div>
+    </div>
+    <div class="input-bar">
+      <div class="input-inner" id="input-inner">
+        <label class="upload-btn">
+          📎 文件
+          <input id="file-input" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.md,.txt,.pdf,.doc,.docx" />
+        </label>
+        <textarea id="message" rows="1" placeholder="请输入内容，回车发送…"></textarea>
+        <button id="send-btn" class="send">发送</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+  <div class="right-panel" id="right-panel">
+    <div class="right-panel-header">
+      <span>提示工具栏</span>
+      <button id="right-panel-toggle" aria-label="折叠">⟨</button>
+    </div>
+    <div class="prompt-toolbar" id="prompt-toolbar">
+      <div class="prompt-actions">
+        <button data-template="请帮我总结以下内容的要点：" type="button">总结</button>
+        <button data-template="请润色下面的文字，使其更流畅：" type="button">润色</button>
+        <button data-template="请将以下内容翻译为英文：" type="button">翻译</button>
+        <button data-template="为下面的代码补充中文注释：" type="button">生成代码注释</button>
+      </div>
+      <div class="prompt-custom">
+        <input id="prompt-label" type="text" placeholder="名称，如：改写" />
+        <textarea id="prompt-text" placeholder="提示内容"></textarea>
+        <div class="prompt-custom-actions">
+          <button id="add-prompt-btn" type="button">新增</button>
+          <button id="clear-prompt-btn" type="button">清空</button>
+        </div>
+      </div>
+      <div class="prompt-list" id="prompt-list"></div>
+    </div>
+  </div>
+  <button class="right-panel-floating-toggle" id="right-panel-floating-toggle" aria-label="展开右侧栏">⟩</button>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

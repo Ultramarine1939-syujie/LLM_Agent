@@ -1,0 +1,25 @@
+{
+  "ai_provider": "doubao",
+  "history": {
+    "enabled": true,
+    "max_messages": 12
+  },
+  "providers": {
+    "doubao": {
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "api_key_env": "ARK_API_KEY",
+      "model": "doubao-seed-1-6-flash-250828"
+    },
+    "deepseek": {
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "api_key_env": "ARK_API_KEY",
+      "model": "deepseek-v3-1-terminus"
+    },
+    "qwen": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "model": "qwen-plus"
+    }
+  }
+}
+

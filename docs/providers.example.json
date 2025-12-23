@@ -1,0 +1,20 @@
+{
+  "example-provider": {
+    "base_url": "https://api.example.com/v1",
+    "api_key_env": "EXAMPLE_API_KEY",
+    "model": "example-model-1",
+    "models": ["example-model-1", "example-model-2"],
+    "extra_headers": {
+      "X-Org": "your-org"
+    },
+    "extra_query": {
+      "lang": "zh"
+    }
+  },
+  "deepseek": {
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "api_key_env": "ARK_API_KEY",
+    "model": "deepseek-v3-1-terminus"
+  }
+}
+
